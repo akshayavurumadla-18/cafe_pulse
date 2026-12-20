@@ -4,6 +4,7 @@ A Python data analysis and visualization prototype built for the B.Tech (CSE - C
 
 - **Team:** K. Vaishnavi (25R11A6234), V. Akshaya (25R11A6264)
 - **Guide:** Ms. G. Sri Lavanya, Assistant Professor
+- LIVE PROTOTYPE:https://akshayavurumadla-18.github.io/cafe_pulse/
 
 ## Features
 - Creates and processes a 20-record simulated cafe dataset (`2026-01-01` to `2026-01-20`)
