@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cafe Pulse — Understanding Food Trends</title>
+  <style>
+    :root {
+      --bg: #f6f1ea;
+      --surface: #fffdf9;
+      --surface-alt: #efe7dc;
+      --border: #dfd3c3;
+      --espresso: #2f1b12;
+      --roast: #5a3422;
+      --caramel: #b96832;
+      --caramel-soft: #e9b990;
+      --sage: #3f6f58;
+      --berry: #8f3d48;
+      --slate: #436173;
+      --text: #2a1c15;
+      --muted: #6e594c;
+      --shadow: 0 4px 16px rgba(47, 27, 18, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(125deg, #2b1810 0%, #4d2c1d 60%, #704127 100%);
+      color: #fffaf3;
+      padding: 18px 24px;
+      border-bottom: 3px solid var(--caramel);
+      box-shadow: var(--shadow);
+    }
+
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 250, 243, 0.14);
+      border: 1px solid rgba(255, 250, 243, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: #eadbc8;
+    }
+
+    .data-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 250, 243, 0.14);
+      border: 1px solid rgba(255, 250, 243, 0.3);
+      color: #fff8ef;
+      white-space: nowrap;
+    }
+
+    .data-badge.custom {
+      background: #2f6c50;
+      border-color: #79b897;
+    }
+
+    /* Layout */
+    .layout {
+      max-width: 1380px;
+      margin: 20px auto;
+      padding: 0 20px 28px;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px 18px;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: sticky;
+      top: 16px;
+    }
+
+    .sidebar h2 {
+      margin: 0 0 12px;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--roast);
+      border-bottom: 1px solid var(--surface-alt);
+      padding-bottom: 8px;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .field-label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--espresso);
+    }
+
+    .mini-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--caramel);
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .link-btn:hover {
+      color: var(--espresso);
+    }
+
+    .date-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    input[type="date"],
+    input[type="text"],
+    input[type="file"] {
+      font-family: inherit;
+      font-size: 0.84rem;
+      color: var(--text);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    input[type="date"] {
+      width: 155px;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      font-size: 0.78rem;
+      padding: 6px;
+      cursor: pointer;
+    }
+
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 185px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 6px;
+      transition: background 0.15s ease;
+    }
+
+    .check-item:hover {
+      background: var(--surface-alt);
+    }
+
+    .check-item input[type="checkbox"] {
+      accent-color: var(--caramel);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 9px;
+      padding: 9px 14px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--caramel);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #9f5524;
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--espresso);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e5d9c8;
+    }
+
+    .full-w {
+      width: 100%;
+    }
+
+    .hint-text {
+      margin: 8px 0 0;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .status-msg {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      padding: 7px 10px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .status-msg.ok {
+      display: block;
+      background: #e6f4ec;
+      color: #1f5c3d;
+      border: 1px solid #b5dcc6;
+    }
+
+    .status-msg.err {
+      display: block;
+      background: #fbeaea;
+      color: #84232c;
+      border: 1px solid #ecc0c4;
+    }
+
+    /* Main Content */
+    .main {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--caramel);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-card:nth-child(2) {
+      border-left-color: var(--sage);
+    }
+
+    .kpi-card:nth-child(3) {
+      border-left-color: var(--berry);
+    }
+
+    .kpi-card:nth-child(4) {
+      border-left-color: var(--slate);
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--espresso);
+      margin: 4px 0 2px;
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .tab-btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-alt);
+      color: var(--espresso);
+    }
+
+    .tab-btn.active {
+      background: var(--espresso);
+      color: #fffaf3;
+    }
+
+    .tab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .charts-two {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .chart-card h3 {
+      margin: 0 0 2px;
+      font-size: 1rem;
+      color: var(--espresso);
+    }
+
+    .chart-sub {
+      margin: 0 0 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .chart-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .interactive-mark {
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .interactive-mark:hover {
+      opacity: 0.84;
+    }
+
+    /* Donut layout */
+    .donut-layout {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .donut-svg-box {
+      width: 230px;
+      flex-shrink: 0;
+    }
+
+    .donut-legend {
+      flex: 1;
+      min-width: 170px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: var(--bg);
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .legend-right {
+      text-align: right;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--caramel);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+
+    .empty-state h3 {
+      margin: 0 0 6px;
+      color: var(--espresso);
+    }
+
+    /* Data table */
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .table-toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .row-count {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      background: #fff;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--surface-alt);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--espresso);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #fbf6ef;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    /* Tooltip */
+    .tooltip {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0;
+      background: rgba(34, 19, 13, 0.95);
+      color: #fffaf3;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(233, 185, 144, 0.35);
+      max-width: 240px;
+      transition: opacity 0.1s ease;
+    }
+
+    .tooltip.visible {
+      opacity: 1;
+    }
+
+    .tooltip-title {
+      font-weight: 700;
+      color: #f3c89d;
+      margin-bottom: 3px;
+    }
+
+    .tooltip-body {
+      white-space: pre-line;
+      line-height: 1.4;
+    }
+
+    /* Footer */
+    footer {
+      max-width: 1380px;
+      margin: 0 auto 24px;
+      padding: 0 20px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .charts-two {
+        grid-template-columns: 1fr;
+      }
+
+      input[type="date"] {
+        width: 145px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fffaf3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+            <line x1="6" y1="2" x2="6" y2="4"></line>
+            <line x1="10" y1="2" x2="10" y2="4"></line>
+            <line x1="14" y1="2" x2="14" y2="4"></line>
+          </svg>
+        </div>
+        <div>
+          <h1>Cafe Pulse — Understanding Food Trends</h1>
+          <p>Interactive sales &amp; ordering-pattern dashboard (offline-ready vanilla SVG)</p>
+        </div>
+      </div>
+      <span id="dataBadge" class="data-badge">Sample Data · 20 Records</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <section class="card">
+        <h2>Data Source</h2>
+        <div class="field-group">
+          <label class="field-label" for="csvFile">Upload custom CSV (optional)</label>
+          <input type="file" id="csvFile" accept=".csv,text/csv" style="margin-top:6px;" />
+          <p class="hint-text">Required columns: Date (YYYY-MM-DD), Food_Item, Category, Price, Quantity, Day, Order_Time (HH:MM)</p>
+          <div id="uploadMsg" class="status-msg"></div>
+        </div>
+        <button id="resetDataBtn" class="btn btn-secondary full-w hidden" type="button">Restore Sample Dataset</button>
+      </section>
+
+      <section class="card">
+        <h2>Filters</h2>
+
+        <div class="field-group">
+          <div class="field-header">
+            <span class="field-label">Date Range</span>
+          </div>
+          <div class="date-grid">
+            <label class="date-row">
+              <span>From</span>
+              <input type="date" id="startDate" />
+            </label>
+            <label class="date-row">
+              <span>To</span>
+              <input type="date" id="endDate" />
+            </label>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-header">
+            <span class="field-label">Category</span>
+            <div class="mini-actions">
+              <button type="button" class="link-btn" id="catAllBtn">All</button>
+              <button type="button" class="link-btn" id="catNoneBtn">None</button>
+            </div>
+          </div>
+          <div id="categoryList" class="checklist"></div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-header">
+            <span class="field-label">Food Item</span>
+            <div class="mini-actions">
+              <button type="button" class="link-btn" id="itemAllBtn">All</button>
+              <button type="button" class="link-btn" id="itemNoneBtn">None</button>
+            </div>
+          </div>
+          <div id="itemList" class="checklist"></div>
+        </div>
+
+        <button id="resetFiltersBtn" class="btn btn-primary full-w" type="button">Reset All Filters</button>
+      </section>
+    </aside>
+
+    <main class="main">
+      <section class="kpi-grid" aria-label="Key Performance Indicators">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Revenue</div>
+          <div class="kpi-value" id="kpiRevenue">Rs. 0</div>
+          <div class="kpi-sub" id="kpiRevenueSub">0 transactions</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Units Sold</div>
+          <div class="kpi-value" id="kpiUnits">0</div>
+          <div class="kpi-sub" id="kpiUnitsSub">Avg Rs. 0 / order</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Top Food Item</div>
+          <div class="kpi-value" id="kpiTopItem">—</div>
+          <div class="kpi-sub" id="kpiTopItemSub">0 units sold</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Peak Hour</div>
+          <div class="kpi-value" id="kpiPeakHour">—</div>
+          <div class="kpi-sub" id="kpiPeakHourSub">0 units ordered</div>
+        </div>
+      </section>
+
+      <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="overview">Items &amp; Categories</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="trends">Time Trends &amp; Heatmap</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="data">Dataset</button>
+      </nav>
+
+      <div id="emptyState" class="empty-state hidden">
+        <h3>No matching transactions</h3>
+        <p>Adjust your date range, category, or food-item filters to view charts and records.</p>
+      </div>
+
+      <section id="tab-overview" class="tab-panel" role="tabpanel">
+        <div class="charts-two">
+          <article class="card chart-card">
+            <h3>Most Popular Food Items</h3>
+            <p class="chart-sub">Total units sold per menu item (sorted highest to lowest)</p>
+            <div class="chart-wrap" id="chartPopular"></div>
+          </article>
+
+          <article class="card chart-card">
+            <h3>Category-wise Revenue</h3>
+            <p class="chart-sub">Share of total sales revenue contributed by each category</p>
+            <div class="chart-wrap" id="chartCategory"></div>
+          </article>
+        </div>
+
+        <article class="card chart-card">
+          <h3>Revenue Generated by Food Items</h3>
+          <p class="chart-sub">Total revenue (Rs.) earned per individual menu item</p>
+          <div class="chart-wrap" id="chartFoodRev"></div>
+        </article>
+      </section>
+
+      <section id="tab-trends" class="tab-panel hidden" role="tabpanel">
+        <div class="charts-two">
+          <article class="card chart-card">
+            <h3>Day-wise Cafe Sales</h3>
+            <p class="chart-sub">Weekday revenue totals from Monday to Sunday</p>
+            <div class="chart-wrap" id="chartDay"></div>
+          </article>
+
+          <article class="card chart-card">
+            <h3>Peak Cafe Ordering Hours</h3>
+            <p class="chart-sub">Units ordered grouped by hour extracted from Order_Time</p>
+            <div class="chart-wrap" id="chartHour"></div>
+          </article>
+        </div>
+
+        <article class="card chart-card">
+          <h3>Customer Ordering Pattern</h3>
+          <p class="chart-sub">Units sold across weekdays and food categories (intensity indicates volume)</p>
+          <div class="chart-wrap" id="chartHeatmap"></div>
+        </article>
+
+        <article class="card chart-card">
+          <h3>Date-wise Sales Trend</h3>
+          <p class="chart-sub">Daily transaction revenue over the selected date range</p>
+          <div class="chart-wrap" id="chartDate"></div>
+        </article>
+      </section>
+
+      <section id="tab-data" class="tab-panel hidden" role="tabpanel">
+        <article class="card">
+          <div class="table-toolbar">
+            <div class="table-toolbar-left">
+              <input type="text" id="tableSearch" placeholder="Search item, category, day, or date..." />
+              <span id="rowCount" class="row-count">0 rows</span>
+            </div>
+            <button type="button" id="downloadCsvBtn" class="btn btn-primary">Download Filtered CSV</button>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Food Item</th>
+                  <th>Category</th>
+                  <th class="num">Price (Rs.)</th>
+                  <th class="num">Qty</th>
+                  <th>Day</th>
+                  <th>Order Time</th>
+                  <th class="num">Hour</th>
+                  <th class="num">Total Sales (Rs.)</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    Academic demonstration project — Geethanjali College of Engineering and Technology (B.Tech CSE - Cyber Security, 2026–2027).
+    Team: K. Vaishnavi (25R11A6234), V. Akshaya (25R11A6264) · Guide: Ms. G. Sri Lavanya.
+    Built-in dataset contains simulated sample records only and does not represent real cafe sales.
+  </footer>
+
+  <div id="tooltip" class="tooltip" role="tooltip">
+    <div id="tooltipTitle" class="tooltip-title"></div>
+    <div id="tooltipBody" class="tooltip-body"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const DAY_ORDER = [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ];
+
+      const REQUIRED_COLUMNS = [
+        "Date",
+        "Food_Item",
+        "Category",
+        "Price",
+        "Quantity",
+        "Day",
+        "Order_Time"
+      ];
+
+      const CATEGORY_COLORS = {
+        "Fast Food": "#b96832",
+        "Beverage": "#436173",
+        "Snacks": "#3f6f58",
+        "Dessert": "#8f3d48"
+      };
+
+      const FALLBACK_PALETTE = [
+        "#b96832",
+        "#436173",
+        "#3f6f58",
+        "#8f3d48",
+        "#7d5a8a",
+        "#b08b2e",
+        "#5b6b43",
+        "#8e4e2d"
+      ];
+
+      const SAMPLE_RAW = [
+        { Date: "2026-01-01", Food_Item: "Coffee",   Category: "Beverage",  Price: 80,  Quantity: 10, Day: "Thursday",  Order_Time: "09:00" },
+        { Date: "2026-01-02", Food_Item: "Burger",   Category: "Fast Food", Price: 150, Quantity: 5,  Day: "Friday",    Order_Time: "13:00" },
+        { Date: "2026-01-03", Food_Item: "Pizza",    Category: "Fast Food", Price: 200, Quantity: 8,  Day: "Saturday",  Order_Time: "14:00" },
+        { Date: "2026-01-04", Food_Item: "Tea",      Category: "Beverage",  Price: 40,  Quantity: 12, Day: "Sunday",    Order_Time: "10:00" },
+        { Date: "2026-01-05", Food_Item: "Sandwich", Category: "Snacks",    Price: 100, Quantity: 6,  Day: "Monday",    Order_Time: "16:00" },
+        { Date: "2026-01-06", Food_Item: "Coffee",   Category: "Beverage",  Price: 80,  Quantity: 15, Day: "Tuesday",   Order_Time: "09:30" },
+        { Date: "2026-01-07", Food_Item: "Pizza",    Category: "Fast Food", Price: 200, Quantity: 7,  Day: "Wednesday", Order_Time: "13:30" },
+        { Date: "2026-01-08", Food_Item: "Burger",   Category: "Fast Food", Price: 150, Quantity: 9,  Day: "Thursday",  Order_Time: "14:30" },
+        { Date: "2026-01-09", Food_Item: "Cake",     Category: "Dessert",   Price: 120, Quantity: 5,  Day: "Friday",    Order_Time: "17:00" },
+        { Date: "2026-01-10", Food_Item: "Tea",      Category: "Beverage",  Price: 40,  Quantity: 10, Day: "Saturday",  Order_Time: "10:30" },
+        { Date: "2026-01-11", Food_Item: "Sandwich", Category: "Snacks",    Price: 100, Quantity: 8,  Day: "Sunday",    Order_Time: "16:30" },
+        { Date: "2026-01-12", Food_Item: "Coffee",   Category: "Beverage",  Price: 80,  Quantity: 12, Day: "Monday",    Order_Time: "09:00" },
+        { Date: "2026-01-13", Food_Item: "Cake",     Category: "Dessert",   Price: 120, Quantity: 6,  Day: "Tuesday",   Order_Time: "17:30" },
+        { Date: "2026-01-14", Food_Item: "Pizza",    Category: "Fast Food", Price: 200, Quantity: 10, Day: "Wednesday", Order_Time: "14:00" },
+        { Date: "2026-01-15", Food_Item: "Burger",   Category: "Fast Food", Price: 150, Quantity: 7,  Day: "Thursday",  Order_Time: "13:00" },
+        { Date: "2026-01-16", Food_Item: "Tea",      Category: "Beverage",  Price: 40,  Quantity: 14, Day: "Friday",    Order_Time: "10:00" },
+        { Date: "2026-01-17", Food_Item: "Coffee",   Category: "Beverage",  Price: 80,  Quantity: 11, Day: "Saturday",  Order_Time: "09:30" },
+        { Date: "2026-01-18", Food_Item: "Sandwich", Category: "Snacks",    Price: 100, Quantity: 9,  Day: "Sunday",    Order_Time: "16:00" },
+        { Date: "2026-01-19", Food_Item: "Cake",     Category: "Dessert",   Price: 120, Quantity: 8,  Day: "Monday",    Order_Time: "17:00" },
+        { Date: "2026-01-20", Food_Item: "Pizza",    Category: "Fast Food", Price: 200, Quantity: 6,  Day: "Tuesday",   Order_Time: "14:30" }
+      ];
+
+      function enrichRecord(row) {
+        return {
+          Date: row.Date,
+          Food_Item: row.Food_Item,
+          Category: row.Category,
+          Price: Number(row.Price),
+          Quantity: Number(row.Quantity),
+          Day: row.Day,
+          Order_Time: row.Order_Time,
+          Total_Sales: row.Total_Sales !== undefined ? Number(row.Total_Sales) : Number(row.Price) * Number(row.Quantity),
+          Hour: row.Hour !== undefined ? Number(row.Hour) : parseHour(row.Order_Time)
+        };
+      }
+
+      function parseHour(timeStr) {
+        const m = String(timeStr || "").trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+        if (!m) {
+          throw new Error("Invalid Order_Time '" + timeStr + "'. Expected HH:MM.");
+        }
+        const h = Number(m[1]);
+        const min = Number(m[2]);
+        if (h < 0 || h > 23 || min < 0 || min > 59) {
+          throw new Error("Out-of-range Order_Time '" + timeStr + "'.");
+        }
+        return h;
+      }
+
+      function normalizeDate(raw) {
+        const s = String(raw || "").trim();
+        const m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+        if (!m) {
+          throw new Error("Invalid Date '" + raw + "'. Expected YYYY-MM-DD.");
+        }
+        const y = Number(m[1]);
+        const mo = Number(m[2]);
+        const d = Number(m[3]);
+        const dt = new Date(Date.UTC(y, mo - 1, d));
+        if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) {
+          throw new Error("Invalid calendar date '" + raw + "'.");
+        }
+        return String(y).padStart(4, "0") + "-" + String(mo).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function fmtNum(n) {
+        return Number(n).toLocaleString("en-IN");
+      }
+
+      function fmtRs(n) {
+        return "Rs. " + Math.round(Number(n)).toLocaleString("en-IN");
+      }
+
+      function formatShortDate(iso) {
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const parts = iso.split("-");
+        if (parts.length !== 3) return iso;
+        const mIdx = Number(parts[1]) - 1;
+        return parts[2] + " " + (months[mIdx] || parts[1]);
+      }
+
+      function getCategoryColor(cat, index) {
+        if (Object.prototype.hasOwnProperty.call(CATEGORY_COLORS, cat)) {
+          return CATEGORY_COLORS[cat];
+        }
+        return FALLBACK_PALETTE[index % FALLBACK_PALETTE.length];
+      }
+
+      function niceMax(val) {
+        if (val <= 0) return 10;
+        const exp = Math.floor(Math.log10(val));
+        const base = Math.pow(10, exp);
+        const f = val / base;
+        let nf = 10;
+        if (f <= 1) nf = 1;
+        else if (f <= 1.2) nf = 1.2;
+        else if (f <= 1.5) nf = 1.5;
+        else if (f <= 2) nf = 2;
+        else if (f <= 2.5) nf = 2.5;
+        else if (f <= 3) nf = 3;
+        else if (f <= 4) nf = 4;
+        else if (f <= 5) nf = 5;
+        else if (f <= 6) nf = 6;
+        else if (f <= 8) nf = 8;
+        return nf * base;
+      }
+
+      function parseCSVText(text) {
+        const clean = text.replace(/^\uFEFF/, "");
+        const rows = [];
+        let current = [];
+        let field = "";
+        let inQuotes = false;
+
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i];
+          const next = clean[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ",") {
+              current.push(field.trim());
+              field = "";
+            } else if (ch === "\n") {
+              current.push(field.trim());
+              if (current.some(function (c) { return c !== ""; })) {
+                rows.push(current);
+              }
+              current = [];
+              field = "";
+            } else if (ch !== "\r") {
+              field += ch;
+            }
+          }
+        }
+        current.push(field.trim());
+        if (current.some(function (c) { return c !== ""; })) {
+          rows.push(current);
+        }
+        if (rows.length < 2) {
+          throw new Error("CSV must contain a header row and at least one data row.");
+        }
+
+        const headers = rows[0].map(function (h) { return h.trim(); });
+        const missing = REQUIRED_COLUMNS.filter(function (col) {
+          return headers.indexOf(col) === -1;
+        });
+        if (missing.length > 0) {
+          throw new Error("Missing required columns: " + missing.join(", "));
+        }
+
+        const idx = {};
+        headers.forEach(function (h, i) { idx[h] = i; });
+
+        const records = [];
+        for (let r = 1; r < rows.length; r++) {
+          const line = rows[r];
+          const rawDate = line[idx.Date];
+          const rawItem = line[idx.Food_Item];
+          const rawCat = line[idx.Category];
+          const rawPrice = Number(line[idx.Price]);
+          const rawQty = Number(line[idx.Quantity]);
+          const rawDay = line[idx.Day];
+          const rawTime = line[idx.Order_Time];
+
+          if (!rawItem || !rawCat || !rawDay) {
+            throw new Error("Row " + (r + 1) + " is missing Food_Item, Category, or Day.");
+          }
+          if (!Number.isFinite(rawPrice) || rawPrice < 0) {
+            throw new Error("Row " + (r + 1) + " has invalid Price.");
+          }
+          if (!Number.isFinite(rawQty) || rawQty < 0) {
+            throw new Error("Row " + (r + 1) + " has invalid Quantity.");
+          }
+
+          const dateNorm = normalizeDate(rawDate);
+          const hour = parseHour(rawTime);
+          const rec = {
+            Date: dateNorm,
+            Food_Item: rawItem,
+            Category: rawCat,
+            Price: rawPrice,
+            Quantity: rawQty,
+            Day: rawDay,
+            Order_Time: rawTime,
+            Hour: hour,
+            Total_Sales: rawPrice * rawQty
+          };
+          records.push(rec);
+        }
+        return records;
+      }
+
+      // Application State
+      let dataset = SAMPLE_RAW.map(enrichRecord);
+      let isCustomDataset = false;
+      let selectedCategories = new Set();
+      let selectedItems = new Set();
+      let currentFiltered = [];
+
+      // DOM elements
+      const el = {
+        dataBadge: document.getElementById("dataBadge"),
+        csvFile: document.getElementById("csvFile"),
+        uploadMsg: document.getElementById("uploadMsg"),
+        resetDataBtn: document.getElementById("resetDataBtn"),
+        startDate: document.getElementById("startDate"),
+        endDate: document.getElementById("endDate"),
+        categoryList: document.getElementById("categoryList"),
+        itemList: document.getElementById("itemList"),
+        catAllBtn: document.getElementById("catAllBtn"),
+        catNoneBtn: document.getElementById("catNoneBtn"),
+        itemAllBtn: document.getElementById("itemAllBtn"),
+        itemNoneBtn: document.getElementById("itemNoneBtn"),
+        resetFiltersBtn: document.getElementById("resetFiltersBtn"),
+        kpiRevenue: document.getElementById("kpiRevenue"),
+        kpiRevenueSub: document.getElementById("kpiRevenueSub"),
+        kpiUnits: document.getElementById("kpiUnits"),
+        kpiUnitsSub: document.getElementById("kpiUnitsSub"),
+        kpiTopItem: document.getElementById("kpiTopItem"),
+        kpiTopItemSub: document.getElementById("kpiTopItemSub"),
+        kpiPeakHour: document.getElementById("kpiPeakHour"),
+        kpiPeakHourSub: document.getElementById("kpiPeakHourSub"),
+        emptyState: document.getElementById("emptyState"),
+        tabOverview: document.getElementById("tab-overview"),
+        tabTrends: document.getElementById("tab-trends"),
+        tabData: document.getElementById("tab-data"),
+        chartPopular: document.getElementById("chartPopular"),
+        chartCategory: document.getElementById("chartCategory"),
+        chartFoodRev: document.getElementById("chartFoodRev"),
+        chartDay: document.getElementById("chartDay"),
+        chartHour: document.getElementById("chartHour"),
+        chartHeatmap: document.getElementById("chartHeatmap"),
+        chartDate: document.getElementById("chartDate"),
+        tableSearch: document.getElementById("tableSearch"),
+        rowCount: document.getElementById("rowCount"),
+        downloadCsvBtn: document.getElementById("downloadCsvBtn"),
+        tableBody: document.getElementById("tableBody"),
+        tooltip: document.getElementById("tooltip"),
+        tooltipTitle: document.getElementById("tooltipTitle"),
+        tooltipBody: document.getElementById("tooltipBody")
+      };
+
+      let activeTab = "overview";
+
+      function getAllCategories() {
+        return Array.from(new Set(dataset.map(function (r) { return r.Category; }))).sort();
+      }
+
+      function getAvailableItems() {
+        return Array.from(new Set(
+          dataset
+            .filter(function (r) { return selectedCategories.has(r.Category); })
+            .map(function (r) { return r.Food_Item; })
+        )).sort();
+      }
+
+      function getDateBounds() {
+        const dates = dataset.map(function (r) { return r.Date; }).sort();
+        return { min: dates[0], max: dates[dates.length - 1] };
+      }
+
+      function getCategoryColorMap() {
+        const map = {};
+        getAllCategories().forEach(function (c, i) {
+          map[c] = getCategoryColor(c, i);
+        });
+        return map;
+      }
+
+      function resetFilterSelections() {
+        const bounds = getDateBounds();
+        el.startDate.min = bounds.min;
+        el.startDate.max = bounds.max;
+        el.endDate.min = bounds.min;
+        el.endDate.max = bounds.max;
+        el.startDate.value = bounds.min;
+        el.endDate.value = bounds.max;
+
+        selectedCategories = new Set(getAllCategories());
+        selectedItems = new Set(getAvailableItems());
+        el.tableSearch.value = "";
+        renderFilterLists();
+        updateDashboard();
+      }
+
+      function renderFilterLists() {
+        const cats = getAllCategories();
+        const colorMap = getCategoryColorMap();
+
+        el.categoryList.innerHTML = cats.map(function (cat) {
+          const checked = selectedCategories.has(cat) ? "checked" : "";
+          return (
+            '<label class="check-item">' +
+              '<input type="checkbox" data-cat="' + escapeHtml(cat) + '" ' + checked + ' />' +
+              '<span class="swatch-dot" style="background:' + colorMap[cat] + '"></span>' +
+              '<span>' + escapeHtml(cat) + '</span>' +
+            '</label>'
+          );
+        }).join("");
+
+        const items = getAvailableItems();
+        if (items.length === 0) {
+          el.itemList.innerHTML = '<div class="hint-text" style="margin:0;">Select a category first.</div>';
+        } else {
+          el.itemList.innerHTML = items.map(function (item) {
+            const checked = selectedItems.has(item) ? "checked" : "";
+            return (
+              '<label class="check-item">' +
+                '<input type="checkbox" data-item="' + escapeHtml(item) + '" ' + checked + ' />' +
+                '<span>' + escapeHtml(item) + '</span>' +
+              '</label>'
+            );
+          }).join("");
+        }
+      }
+
+      function getFilteredRecords() {
+        const start = el.startDate.value || "0000-01-01";
+        const end = el.endDate.value || "9999-12-31";
+        const minD = start <= end ? start : end;
+        const maxD = start <= end ? end : start;
+
+        return dataset.filter(function (r) {
+          return (
+            r.Date >= minD &&
+            r.Date <= maxD &&
+            selectedCategories.has(r.Category) &&
+            selectedItems.has(r.Food_Item)
+          );
+        });
+      }
+
+      function aggregateSum(rows, keyField, valField) {
+        const totals = new Map();
+        rows.forEach(function (r) {
+          const k = r[keyField];
+          totals.set(k, (totals.get(k) || 0) + r[valField]);
+        });
+        return totals;
+      }
+
+      function renderBarChart(container, series, opts) {
+        const W = opts.width || 560;
+        const H = opts.height || 300;
+        const pad = { top: 20, right: 20, bottom: 58, left: opts.padLeft || 62 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const maxRaw = series.reduce(function (m, s) { return Math.max(m, s.value); }, 0);
+        const yMax = niceMax(maxRaw);
+        const ticks = 4;
+
+        let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
+
+        // Gridlines & Y labels
+        for (let i = 0; i <= ticks; i++) {
+          const val = (yMax / ticks) * i;
+          const y = pad.top + plotH - (val / yMax) * plotH;
+          svg += '<line x1="' + pad.left + '" y1="' + y.toFixed(1) + '" x2="' + (W - pad.right) + '" y2="' + y.toFixed(1) + '" stroke="#e8dfd3" stroke-dasharray="' + (i === 0 ? "" : "3,3") + '" />';
+          const label = Number.isInteger(val) ? fmtNum(val) : val.toFixed(1);
+          svg += '<text x="' + (pad.left - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#6e594c">' + escapeHtml(label) + '</text>';
+        }
+
+        // Axes
+        svg += '<line x1="' + pad.left + '" y1="' + pad.top + '" x2="' + pad.left + '" y2="' + (pad.top + plotH) + '" stroke="#c7b6a1" />';
+        svg += '<line x1="' + pad.left + '" y1="' + (pad.top + plotH) + '" x2="' + (W - pad.right) + '" y2="' + (pad.top + plotH) + '" stroke="#c7b6a1" />';
+
+        // Y-axis title
+        if (opts.yLabel) {
+          svg += '<text transform="translate(15,' + (pad.top + plotH / 2) + ') rotate(-90)" text-anchor="middle" font-size="11" font-weight="600" fill="#5a3422">' + escapeHtml(opts.yLabel) + '</text>';
+        }
+
+        // Bars
+        const n = series.length;
+        const slot = plotW / Math.max(n, 1);
+        const barW = Math.min(54, Math.max(14, slot * 0.62));
+
+        series.forEach(function (s, i) {
+          const cx = pad.left + slot * i + slot / 2;
+          const x = cx - barW / 2;
+          const h = (s.value / yMax) * plotH;
+          const y = pad.top + plotH - h;
+          const color = s.color || opts.color || "#b96832";
+          const valText = opts.formatVal ? opts.formatVal(s.value) : fmtNum(s.value);
+          const tipBody = s.tipBody || (opts.yLabel + ": " + valText);
+
+          svg += '<rect class="interactive-mark" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(h, 0).toFixed(1) + '" rx="4" fill="' + color + '" data-tip-title="' + escapeHtml(s.label) + '" data-tip-body="' + escapeHtml(tipBody) + '" />';
+
+          if (h > 16 || n <= 10) {
+            svg += '<text x="' + cx.toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2f1b12">' + escapeHtml(opts.shortVal ? opts.shortVal(s.value) : fmtNum(s.value)) + '</text>';
+          }
+
+          const lblY = pad.top + plotH + 17;
+          if (opts.rotateX) {
+            svg += '<text x="' + cx.toFixed(1) + '" y="' + lblY + '" transform="rotate(-24 ' + cx.toFixed(1) + ' ' + lblY + ')" text-anchor="end" font-size="11" fill="#4e392d">' + escapeHtml(s.label) + '</text>';
+          } else {
+            svg += '<text x="' + cx.toFixed(1) + '" y="' + lblY + '" text-anchor="middle" font-size="11" fill="#4e392d">' + escapeHtml(s.label) + '</text>';
+          }
+        });
+
+        // X-axis title
+        if (opts.xLabel) {
+          svg += '<text x="' + (pad.left + plotW / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" font-weight="600" fill="#5a3422">' + escapeHtml(opts.xLabel) + '</text>';
+        }
+
+        svg += "</svg>";
+        container.innerHTML = svg;
+      }
+
+      function renderDonutChart(container, series, total) {
+        if (total <= 0 || series.length === 0) {
+          container.innerHTML = '<div class="hint-text">No revenue data to display.</div>';
+          return;
+        }
+        const size = 230;
+        const cx = size / 2;
+        const cy = size / 2;
+        const outerR = 98;
+        const innerR = 54;
+
+        let svg = '<svg viewBox="0 0 ' + size + ' ' + size + '" xmlns="http://www.w3.org/2000/svg">';
+        let angle = -Math.PI / 2;
+
+        series.forEach(function (s) {
+          const frac = s.value / total;
+          const pct = (frac * 100).toFixed(1);
+          const tipBody = "Revenue: " + fmtRs(s.value) + "\nShare: " + pct + "%";
+
+          if (series.length === 1 || frac >= 0.9999) {
+            svg += '<circle class="interactive-mark" cx="' + cx + '" cy="' + cy + '" r="' + outerR + '" fill="' + s.color + '" data-tip-title="' + escapeHtml(s.label) + '" data-tip-body="' + escapeHtml(tipBody) + '" />';
+          } else {
+            const slice = frac * Math.PI * 2;
+            const endAngle = angle + slice;
+            const x1 = cx + outerR * Math.cos(angle);
+            const y1 = cy + outerR * Math.sin(angle);
+            const x2 = cx + outerR * Math.cos(endAngle);
+            const y2 = cy + outerR * Math.sin(endAngle);
+            const largeArc = slice > Math.PI ? 1 : 0;
+            const d = [
+              "M", cx.toFixed(2), cy.toFixed(2),
+              "L", x1.toFixed(2), y1.toFixed(2),
+              "A", outerR, outerR, 0, largeArc, 1, x2.toFixed(2), y2.toFixed(2),
+              "Z"
+            ].join(" ");
+            svg += '<path class="interactive-mark" d="' + d + '" fill="' + s.color + '" stroke="#fffdf9" stroke-width="2" data-tip-title="' + escapeHtml(s.label) + '" data-tip-body="' + escapeHtml(tipBody) + '" />';
+
+            if (frac >= 0.08) {
+              const mid = angle + slice / 2;
+              const lr = (outerR + innerR) / 2;
+              const lx = cx + lr * Math.cos(mid);
+              const ly = cy + lr * Math.sin(mid) + 4;
+              svg += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#fffdf9" pointer-events="none">' + pct + '%</text>';
+            }
+            angle = endAngle;
+          }
+        });
+
+        svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + innerR + '" fill="#fffdf9" />';
+        svg += '<text x="' + cx + '" y="' + (cy - 5) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="#6e594c">TOTAL</text>';
+        svg += '<text x="' + cx + '" y="' + (cy + 13) + '" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2f1b12">' + escapeHtml(fmtRs(total)) + '</text>';
+        svg += "</svg>";
+
+        const legendHtml = series.map(function (s) {
+          const pct = ((s.value / total) * 100).toFixed(1);
+          return (
+            '<div class="legend-row">' +
+              '<div class="legend-left">' +
+                '<span class="swatch-dot" style="background:' + s.color + '"></span>' +
+                '<span>' + escapeHtml(s.label) + '</span>' +
+              '</div>' +
+              '<div class="legend-right"><strong>' + escapeHtml(fmtRs(s.value)) + '</strong> · ' + pct + '%</div>' +
+            '</div>'
+          );
+        }).join("");
+
+        container.innerHTML =
+          '<div class="donut-layout">' +
+            '<div class="donut-svg-box">' + svg + '</div>' +
+            '<div class="donut-legend">' + legendHtml + '</div>' +
+          '</div>';
+      }
+
+      function renderLineChart(container, series, opts) {
+        const W = opts.width || 600;
+        const H = opts.height || 300;
+        const pad = { top: 20, right: 24, bottom: 56, left: 66 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const maxRaw = series.reduce(function (m, s) { return Math.max(m, s.value); }, 0);
+        const yMax = niceMax(maxRaw);
+        const ticks = 4;
+        const gradId = opts.gradId || "lineGrad";
+        const strokeColor = opts.color || "#b96832";
+
+        let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
+        svg += '<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="' + strokeColor + '" stop-opacity="0.24" />' +
+          '<stop offset="100%" stop-color="' + strokeColor + '" stop-opacity="0.02" />' +
+        '</linearGradient></defs>';
+
+        for (let i = 0; i <= ticks; i++) {
+          const val = (yMax / ticks) * i;
+          const y = pad.top + plotH - (val / yMax) * plotH;
+          svg += '<line x1="' + pad.left + '" y1="' + y.toFixed(1) + '" x2="' + (W - pad.right) + '" y2="' + y.toFixed(1) + '" stroke="#e8dfd3" stroke-dasharray="' + (i === 0 ? "" : "3,3") + '" />';
+          svg += '<text x="' + (pad.left - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#6e594c">' + escapeHtml(fmtNum(Math.round(val))) + '</text>';
+        }
+
+        svg += '<line x1="' + pad.left + '" y1="' + pad.top + '" x2="' + pad.left + '" y2="' + (pad.top + plotH) + '" stroke="#c7b6a1" />';
+        svg += '<line x1="' + pad.left + '" y1="' + (pad.top + plotH) + '" x2="' + (W - pad.right) + '" y2="' + (pad.top + plotH) + '" stroke="#c7b6a1" />';
+
+        if (opts.yLabel) {
+          svg += '<text transform="translate(15,' + (pad.top + plotH / 2) + ') rotate(-90)" text-anchor="middle" font-size="11" font-weight="600" fill="#5a3422">' + escapeHtml(opts.yLabel) + '</text>';
+        }
+
+        const n = series.length;
+        const pts = series.map(function (s, i) {
+          const x = n === 1 ? pad.left + plotW / 2 : pad.left + (i / (n - 1)) * plotW;
+          const y = pad.top + plotH - (s.value / yMax) * plotH;
+          return { x: x, y: y, item: s };
+        });
+
+        if (pts.length > 1) {
+          const linePath = pts.map(function (p, i) {
+            return (i === 0 ? "M " : "L ") + p.x.toFixed(1) + " " + p.y.toFixed(1);
+          }).join(" ");
+          const areaPath = linePath +
+            " L " + pts[pts.length - 1].x.toFixed(1) + " " + (pad.top + plotH).toFixed(1) +
+            " L " + pts[0].x.toFixed(1) + " " + (pad.top + plotH).toFixed(1) + " Z";
+          svg += '<path d="' + areaPath + '" fill="url(#' + gradId + ')" />';
+          svg += '<path d="' + linePath + '" fill="none" stroke="' + strokeColor + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />';
+        }
+
+        const labelStep = Math.max(1, Math.ceil(n / (opts.maxLabels || 10)));
+        pts.forEach(function (p, i) {
+          const tipBody = p.item.tipBody || ("Revenue: " + fmtRs(p.item.value));
+          svg += '<circle class="interactive-mark" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="5" fill="#fffdf9" stroke="' + strokeColor + '" stroke-width="2.5" data-tip-title="' + escapeHtml(p.item.tipTitle || p.item.label) + '" data-tip-body="' + escapeHtml(tipBody) + '" />';
+
+          if (i % labelStep === 0 || i === n - 1) {
+            const ly = pad.top + plotH + 17;
+            if (opts.rotateX) {
+              svg += '<text x="' + p.x.toFixed(1) + '" y="' + ly + '" transform="rotate(-24 ' + p.x.toFixed(1) + ' ' + ly + ')" text-anchor="end" font-size="10.5" fill="#4e392d">' + escapeHtml(p.item.label) + '</text>';
+            } else {
+              svg += '<text x="' + p.x.toFixed(1) + '" y="' + ly + '" text-anchor="middle" font-size="10.5" fill="#4e392d">' + escapeHtml(p.item.label) + '</text>';
+            }
+          }
+        });
+
+        if (opts.xLabel) {
+          svg += '<text x="' + (pad.left + plotW / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" font-weight="600" fill="#5a3422">' + escapeHtml(opts.xLabel) + '</text>';
+        }
+
+        svg += "</svg>";
+        container.innerHTML = svg;
+      }
+
+      function heatColor(ratio) {
+        const stops = [
+          { t: 0,    r: 244, g: 237, b: 227 },
+          { t: 0.28, r: 237, g: 204, b: 152 },
+          { t: 0.56, r: 209, g: 132, b: 67  },
+          { t: 0.80, r: 148, g: 67,  b: 35  },
+          { t: 1,    r: 67,  g: 29,  b: 16  }
+        ];
+        const t = Math.max(0, Math.min(1, ratio));
+        for (let i = 0; i < stops.length - 1; i++) {
+          const a = stops[i];
+          const b = stops[i + 1];
+          if (t >= a.t && t <= b.t) {
+            const local = (t - a.t) / (b.t - a.t);
+            const r = Math.round(a.r + (b.r - a.r) * local);
+            const g = Math.round(a.g + (b.g - a.g) * local);
+            const bl = Math.round(a.b + (b.b - a.b) * local);
+            return { rgb: "rgb(" + r + "," + g + "," + bl + ")", dark: (0.299 * r + 0.587 * g + 0.114 * bl) < 150 };
+          }
+        }
+        return { rgb: "rgb(67,29,16)", dark: true };
+      }
+
+      function renderHeatmap(container, rows) {
+        const presentDays = Array.from(new Set(rows.map(function (r) { return r.Day; })));
+        const extraDays = presentDays.filter(function (d) { return DAY_ORDER.indexOf(d) === -1; }).sort();
+        const days = DAY_ORDER.concat(extraDays);
+        const cats = Array.from(new Set(rows.map(function (r) { return r.Category; }))).sort();
+
+        const matrix = {};
+        let maxQty = 0;
+        days.forEach(function (d) { matrix[d] = {}; });
+        rows.forEach(function (r) {
+          matrix[r.Day][r.Category] = (matrix[r.Day][r.Category] || 0) + r.Quantity;
+          if (matrix[r.Day][r.Category] > maxQty) {
+            maxQty = matrix[r.Day][r.Category];
+          }
+        });
+
+        const W = 780;
+        const pad = { top: 20, right: 98, bottom: 52, left: 102 };
+        const cellH = 38;
+        const plotW = W - pad.left - pad.right;
+        const plotH = days.length * cellH;
+        const H = pad.top + plotH + pad.bottom;
+        const cellW = plotW / Math.max(cats.length, 1);
+
+        let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
+        svg += '<defs><linearGradient id="hmScale" x1="0" y1="1" x2="0" y2="0">' +
+          '<stop offset="0%" stop-color="rgb(244,237,227)" />' +
+          '<stop offset="28%" stop-color="rgb(237,204,152)" />' +
+          '<stop offset="56%" stop-color="rgb(209,132,67)" />' +
+          '<stop offset="80%" stop-color="rgb(148,67,35)" />' +
+          '<stop offset="100%" stop-color="rgb(67,29,16)" />' +
+        '</linearGradient></defs>';
+
+        days.forEach(function (day, rIdx) {
+          const y = pad.top + rIdx * cellH;
+          svg += '<text x="' + (pad.left - 12) + '" y="' + (y + cellH / 2 + 4) + '" text-anchor="end" font-size="11.5" font-weight="600" fill="#4e392d">' + escapeHtml(day) + '</text>';
+
+          cats.forEach(function (cat, cIdx) {
+            const val = matrix[day][cat] || 0;
+            const ratio = maxQty > 0 ? val / maxQty : 0;
+            const col = heatColor(ratio);
+            const x = pad.left + cIdx * cellW;
+            const tipBody = "Category: " + cat + "\nQuantity Sold: " + fmtNum(val) + " units";
+            svg += '<rect class="interactive-mark" x="' + (x + 2).toFixed(1) + '" y="' + (y + 2).toFixed(1) + '" width="' + (cellW - 4).toFixed(1) + '" height="' + (cellH - 4).toFixed(1) + '" rx="6" fill="' + col.rgb + '" stroke="#fffdf9" stroke-width="1" data-tip-title="' + escapeHtml(day + " · " + cat) + '" data-tip-body="' + escapeHtml(tipBody) + '" />';
+            if (val > 0) {
+              svg += '<text x="' + (x + cellW / 2).toFixed(1) + '" y="' + (y + cellH / 2 + 4) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + (col.dark ? "#fffaf3" : "#3a2519") + '" pointer-events="none">' + fmtNum(val) + '</text>';
+            }
+          });
+        });
+
+        cats.forEach(function (cat, cIdx) {
+          const cx = pad.left + cIdx * cellW + cellW / 2;
+          svg += '<text x="' + cx.toFixed(1) + '" y="' + (pad.top + plotH + 22) + '" text-anchor="middle" font-size="11.5" font-weight="600" fill="#4e392d">' + escapeHtml(cat) + '</text>';
+        });
+
+        svg += '<text x="' + (pad.left + plotW / 2) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="11" font-weight="600" fill="#5a3422">Food Category</text>';
+
+        // Colorbar legend
+        const legX = W - pad.right + 22;
+        svg += '<rect x="' + legX + '" y="' + pad.top + '" width="16" height="' + plotH + '" rx="4" fill="url(#hmScale)" stroke="#dfd3c3" />';
+        svg += '<text x="' + (legX + 24) + '" y="' + (pad.top + 10) + '" font-size="10.5" fill="#4e392d">' + fmtNum(maxQty) + '</text>';
+        svg += '<text x="' + (legX + 24) + '" y="' + (pad.top + plotH / 2 + 4) + '" font-size="10.5" fill="#6e594c">' + fmtNum(Math.round(maxQty / 2)) + '</text>';
+        svg += '<text x="' + (legX + 24) + '" y="' + (pad.top + plotH) + '" font-size="10.5" fill="#4e392d">0</text>';
+        svg += '<text transform="translate(' + (W - 14) + ',' + (pad.top + plotH / 2) + ') rotate(-90)" text-anchor="middle" font-size="10.5" font-weight="600" fill="#5a3422">Quantity Sold</text>';
+
+        svg += "</svg>";
+        container.innerHTML = svg;
+      }
+
+      function renderTable() {
+        const query = el.tableSearch.value.trim().toLowerCase();
+        const colorMap = getCategoryColorMap();
+
+        const rows = currentFiltered.filter(function (r) {
+          if (!query) return true;
+          return (
+            r.Date.toLowerCase().indexOf(query) !== -1 ||
+            r.Food_Item.toLowerCase().indexOf(query) !== -1 ||
+            r.Category.toLowerCase().indexOf(query) !== -1 ||
+            r.Day.toLowerCase().indexOf(query) !== -1 ||
+            r.Order_Time.toLowerCase().indexOf(query) !== -1
+          );
+        });
+
+        el.rowCount.textContent = rows.length + " of " + currentFiltered.length + " rows";
+        if (rows.length === 0) {
+          el.tableBody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#6e594c;padding:22px;">No records match your search.</td></tr>';
+          return;
+        }
+
+        el.tableBody.innerHTML = rows.map(function (r) {
+          const pillColor = colorMap[r.Category] || "#6e594c";
+          return (
+            "<tr>" +
+              "<td>" + escapeHtml(r.Date) + "</td>" +
+              "<td><strong>" + escapeHtml(r.Food_Item) + "</strong></td>" +
+              '<td><span class="cat-pill" style="background:' + pillColor + '">' + escapeHtml(r.Category) + "</span></td>" +
+              '<td class="num">' + fmtNum(r.Price) + "</td>" +
+              '<td class="num">' + fmtNum(r.Quantity) + "</td>" +
+              "<td>" + escapeHtml(r.Day) + "</td>" +
+              "<td>" + escapeHtml(r.Order_Time) + "</td>" +
+              '<td class="num">' + String(r.Hour).padStart(2, "0") + ":00</td>" +
+              '<td class="num"><strong>' + fmtNum(r.Total_Sales) + "</strong></td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+
+      function updateDashboard() {
+        currentFiltered = getFilteredRecords();
+        const colorMap = getCategoryColorMap();
+
+        el.dataBadge.textContent = (isCustomDataset ? "Custom CSV" : "Sample Data") + " · " + dataset.length + " Records";
+        el.dataBadge.classList.toggle("custom", isCustomDataset);
+        el.resetDataBtn.classList.toggle("hidden", !isCustomDataset);
+
+        if (currentFiltered.length === 0) {
+          el.kpiRevenue.textContent = "Rs. 0";
+          el.kpiRevenueSub.textContent = "0 transactions";
+          el.kpiUnits.textContent = "0";
+          el.kpiUnitsSub.textContent = "Avg Rs. 0 / order";
+          el.kpiTopItem.textContent = "—";
+          el.kpiTopItemSub.textContent = "0 units sold";
+          el.kpiPeakHour.textContent = "—";
+          el.kpiPeakHourSub.textContent = "0 units ordered";
+
+          el.emptyState.classList.remove("hidden");
+          el.tabOverview.classList.add("hidden");
+          el.tabTrends.classList.add("hidden");
+          el.tabData.classList.add("hidden");
+          return;
+        }
+
+        el.emptyState.classList.add("hidden");
+        setActiveTab(activeTab);
+
+        // KPIs
+        const totalRev = currentFiltered.reduce(function (s, r) { return s + r.Total_Sales; }, 0);
+        const totalQty = currentFiltered.reduce(function (s, r) { return s + r.Quantity; }, 0);
+        const itemQtyMap = aggregateSum(currentFiltered, "Food_Item", "Quantity");
+        const itemRevMap = aggregateSum(currentFiltered, "Food_Item", "Total_Sales");
+        const hourQtyMap = aggregateSum(currentFiltered, "Hour", "Quantity");
+
+        const topItemEntry = Array.from(itemQtyMap.entries()).sort(function (a, b) { return b[1] - a[1]; })[0];
+        const peakHourEntry = Array.from(hourQtyMap.entries()).sort(function (a, b) { return b[1] - a[1]; })[0];
+
+        el.kpiRevenue.textContent = fmtRs(totalRev);
+        el.kpiRevenueSub.textContent = currentFiltered.length + " transaction" + (currentFiltered.length === 1 ? "" : "s");
+        el.kpiUnits.textContent = fmtNum(totalQty);
+        el.kpiUnitsSub.textContent = "Avg " + fmtRs(totalRev / currentFiltered.length) + " / order";
+        el.kpiTopItem.textContent = topItemEntry[0];
+        el.kpiTopItemSub.textContent = fmtNum(topItemEntry[1]) + " units sold";
+        el.kpiPeakHour.textContent = String(peakHourEntry[0]).padStart(2, "0") + ":00";
+        el.kpiPeakHourSub.textContent = fmtNum(peakHourEntry[1]) + " units ordered";
+
+        // 1. Most popular food items
+        const popularSeries = Array.from(itemQtyMap.entries())
+          .sort(function (a, b) { return b[1] - a[1]; })
+          .map(function (entry) {
+            return {
+              label: entry[0],
+              value: entry[1],
+              color: "#b96832",
+              tipBody: "Quantity Sold: " + fmtNum(entry[1]) + " units\nRevenue: " + fmtRs(itemRevMap.get(entry[0]) || 0)
+            };
+          });
+        renderBarChart(el.chartPopular, popularSeries, {
+          width: 520,
+          height: 300,
+          xLabel: "Food Items",
+          yLabel: "Quantity Sold",
+          rotateX: popularSeries.length > 6
+        });
+
+        // 2. Category-wise revenue
+        const catRevMap = aggregateSum(currentFiltered, "Category", "Total_Sales");
+        const catSeries = Array.from(catRevMap.entries())
+          .sort(function (a, b) { return b[1] - a[1]; })
+          .map(function (entry) {
+            return {
+              label: entry[0],
+              value: entry[1],
+              color: colorMap[entry[0]] || "#6e594c"
+            };
+          });
+        renderDonutChart(el.chartCategory, catSeries, totalRev);
+
+        // 3. Revenue generated by food items
+        const itemRevSeries = Array.from(itemRevMap.entries())
+          .sort(function (a, b) { return a[0].localeCompare(b[0]); })
+          .map(function (entry) {
+            return {
+              label: entry[0],
+              value: entry[1],
+              color: "#436173",
+              shortVal: function (v) { return fmtNum(Math.round(v)); },
+              tipBody: "Revenue: " + fmtRs(entry[1]) + "\nUnits Sold: " + fmtNum(itemQtyMap.get(entry[0]) || 0)
+            };
+          });
+        renderBarChart(el.chartFoodRev, itemRevSeries, {
+          width: 820,
+          height: 310,
+          padLeft: 68,
+          xLabel: "Food Items",
+          yLabel: "Revenue (Rs.)",
+          rotateX: itemRevSeries.length > 8
+        });
+
+        // 4. Day-wise cafe sales
+        const dayRevMap = aggregateSum(currentFiltered, "Day", "Total_Sales");
+        const extraDays = Array.from(dayRevMap.keys()).filter(function (d) { return DAY_ORDER.indexOf(d) === -1; }).sort();
+        const orderedDays = DAY_ORDER.concat(extraDays);
+        const daySeries = orderedDays.map(function (day) {
+          const val = dayRevMap.get(day) || 0;
+          return {
+            label: day.slice(0, 3),
+            tipTitle: day,
+            value: val,
+            tipBody: "Revenue: " + fmtRs(val)
+          };
+        });
+        renderLineChart(el.chartDay, daySeries, {
+          width: 540,
+          height: 300,
+          xLabel: "Day",
+          yLabel: "Revenue (Rs.)",
+          color: "#8f3d48",
+          gradId: "dayGrad",
+          maxLabels: 7
+        });
+
+        // 5. Peak cafe ordering hours
+        const hourSeries = Array.from(hourQtyMap.entries())
+          .sort(function (a, b) { return a[0] - b[0]; })
+          .map(function (entry) {
+            const label = String(entry[0]).padStart(2, "0") + ":00";
+            return {
+              label: label,
+              value: entry[1],
+              color: "#3f6f58",
+              tipBody: "Quantity Ordered: " + fmtNum(entry[1]) + " units"
+            };
+          });
+        renderBarChart(el.chartHour, hourSeries, {
+          width: 540,
+          height: 300,
+          xLabel: "Hour of Day",
+          yLabel: "Quantity Ordered",
+          rotateX: hourSeries.length > 8
+        });
+
+        // 6. Heatmap
+        renderHeatmap(el.chartHeatmap, currentFiltered);
+
+        // 7. Date-wise sales trend
+        const dateRevMap = aggregateSum(currentFiltered, "Date", "Total_Sales");
+        const dateSeries = Array.from(dateRevMap.entries())
+          .sort(function (a, b) { return a[0].localeCompare(b[0]); })
+          .map(function (entry) {
+            return {
+              label: formatShortDate(entry[0]),
+              tipTitle: entry[0],
+              value: entry[1],
+              tipBody: "Revenue: " + fmtRs(entry[1])
+            };
+          });
+        renderLineChart(el.chartDate, dateSeries, {
+          width: 820,
+          height: 300,
+          xLabel: "Date",
+          yLabel: "Revenue (Rs.)",
+          color: "#b96832",
+          gradId: "dateGrad",
+          maxLabels: 10,
+          rotateX: dateSeries.length > 8
+        });
+
+        // Data table
+        renderTable();
+      }
+
+      function setActiveTab(name) {
+        activeTab = name;
+        document.querySelectorAll(".tab-btn").forEach(function (btn) {
+          const isActive = btn.getAttribute("data-tab") === name;
+          btn.classList.toggle("active", isActive);
+          btn.setAttribute("aria-selected", isActive ? "true" : "false");
+        });
+
+        if (currentFiltered.length === 0) return;
+
+        el.tabOverview.classList.toggle("hidden", name !== "overview");
+        el.tabTrends.classList.toggle("hidden", name !== "trends");
+        el.tabData.classList.toggle("hidden", name !== "data");
+      }
+
+      function setUploadMessage(msg, type) {
+        el.uploadMsg.textContent = msg;
+        el.uploadMsg.className = "status-msg" + (type ? " " + type : "");
+      }
+
+      function csvEscape(v) {
+        const s = String(v);
+        if (s.indexOf(",") !== -1 || s.indexOf('"') !== -1 || s.indexOf("\n") !== -1) {
+          return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+      }
+
+      // Event Listeners
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setActiveTab(btn.getAttribute("data-tab"));
+        });
+      });
+
+      el.categoryList.addEventListener("change", function (e) {
+        const cat = e.target.getAttribute("data-cat");
+        if (!cat) return;
+        if (e.target.checked) {
+          selectedCategories.add(cat);
+          dataset.forEach(function (r) {
+            if (r.Category === cat) selectedItems.add(r.Food_Item);
+          });
+        } else {
+          selectedCategories.delete(cat);
+        }
+        renderFilterLists();
+        updateDashboard();
+      });
+
+      el.itemList.addEventListener("change", function (e) {
+        const item = e.target.getAttribute("data-item");
+        if (!item) return;
+        if (e.target.checked) selectedItems.add(item);
+        else selectedItems.delete(item);
+        updateDashboard();
+      });
+
+      el.catAllBtn.addEventListener("click", function () {
+        selectedCategories = new Set(getAllCategories());
+        selectedItems = new Set(getAvailableItems());
+        renderFilterLists();
+        updateDashboard();
+      });
+
+      el.catNoneBtn.addEventListener("click", function () {
+        selectedCategories.clear();
+        renderFilterLists();
+        updateDashboard();
+      });
+
+      el.itemAllBtn.addEventListener("click", function () {
+        selectedItems = new Set(getAvailableItems());
+        renderFilterLists();
+        updateDashboard();
+      });
+
+      el.itemNoneBtn.addEventListener("click", function () {
+        selectedItems.clear();
+        renderFilterLists();
+        updateDashboard();
+      });
+
+      el.startDate.addEventListener("change", updateDashboard);
+      el.endDate.addEventListener("change", updateDashboard);
+      el.resetFiltersBtn.addEventListener("click", resetFilterSelections);
+      el.tableSearch.addEventListener("input", renderTable);
+
+      el.csvFile.addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const parsed = parseCSVText(String(reader.result || ""));
+            dataset = parsed;
+            isCustomDataset = true;
+            setUploadMessage("Loaded " + parsed.length + " records from " + file.name + ".", "ok");
+            resetFilterSelections();
+          } catch (err) {
+            setUploadMessage("Could not load CSV: " + err.message, "err");
+          }
+        };
+        reader.onerror = function () {
+          setUploadMessage("Failed to read the selected file.", "err");
+        };
+        reader.readAsText(file);
+      });
+
+      el.resetDataBtn.addEventListener("click", function () {
+        dataset = SAMPLE_RAW.map(enrichRecord);
+        isCustomDataset = false;
+        el.csvFile.value = "";
+        setUploadMessage("Restored built-in 20-record sample dataset.", "ok");
+        resetFilterSelections();
+      });
+
+      el.downloadCsvBtn.addEventListener("click", function () {
+        const headers = ["Date", "Food_Item", "Category", "Price", "Quantity", "Day", "Order_Time", "Total_Sales", "Hour"];
+        const lines = [headers.join(",")];
+        currentFiltered.forEach(function (r) {
+          lines.push(headers.map(function (h) { return csvEscape(r[h]); }).join(","));
+        });
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "cafe_pulse_filtered.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      // Delegated hover tooltips for SVG charts
+      document.addEventListener("mousemove", function (e) {
+        const target = e.target && e.target.closest ? e.target.closest("[data-tip-title]") : null;
+        if (!target) {
+          el.tooltip.classList.remove("visible");
+          return;
+        }
+        el.tooltipTitle.textContent = target.getAttribute("data-tip-title") || "";
+        el.tooltipBody.textContent = target.getAttribute("data-tip-body") || "";
+        el.tooltip.classList.add("visible");
+
+        const offset = 14;
+        const rect = el.tooltip.getBoundingClientRect();
+        let left = e.clientX + offset;
+        let top = e.clientY + offset;
+        if (left + rect.width > window.innerWidth - 12) {
+          left = e.clientX - rect.width - offset;
+        }
+        if (top + rect.height > window.innerHeight - 12) {
+          top = e.clientY - rect.height - offset;
+        }
+        el.tooltip.style.left = Math.max(8, left) + "px";
+        el.tooltip.style.top = Math.max(8, top) + "px";
+      });
+
+      document.addEventListener("mouseleave", function () {
+        el.tooltip.classList.remove("visible");
+      });
+
+      // Initialize
+      resetFilterSelections();
+    })();
+  </script>
+</body>
+</html>
